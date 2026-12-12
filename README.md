@@ -10,7 +10,7 @@ To run the same apps on a Mac, with no board, see [On the Mac](#on-the-mac).
 | --- | --- |
 | `exact-cpp/` | exact-cpp, as a submodule (it has expo/exact as its own submodule, `exact-cpp/exact/`) |
 | `rt-m5/` | The Stopwatch board (`exact_rt_m5`, an Arduino library): an M5GFX canvas, FreeSans, the USB serial link, buttons, touch, IMU, vibration, and the speaker's voice task (`rt_m5_speaker.cpp`, linked only by a sketch with sounds) |
-| `sketches/<app>/<app>.ino` | Each app's sketch: `level`, `badge`, `metronome`, `motion` |
+| `sketches/<app>/<app>.ino` | Each app's sketch: `level`, `badge`, `metronome`, `motion`, and the four rt-test fixtures `tasks`, `options`, `lists`, `stdlib` |
 | `sketches/stream/stream.ino` | Runs any app with none compiled in: as a thin client for a Mac's pixels, or by receiving the app itself as a plan |
 | `tools/build.sh` | Builds an app |
 | `tools/flash.sh` | Writes an app to the board, with the board lock |
@@ -54,10 +54,21 @@ In a clone made without `--recursive`, run `git submodule update --init --recurs
 ## Build
 
 ```sh
-tools/build.sh level        # or badge, metronome, motion
+tools/build.sh level        # or badge, metronome, motion, tasks, options, lists, stdlib
 ```
 
-`build.sh` puts the sketch and the app's C++ from `exact-cpp/apps/<app>/cpp/` in `build/<app>/<app>/` and compiles it with `exact-cpp/rt` and `rt-m5` as libraries. The binaries go to `build/<app>/bin/`. The firmware uses the Arduino `app3M_fat9M_16MB` partition layout, with USB CDC on boot.
+`build.sh` puts the sketch and the app's C++ from `exact-cpp/apps/<app>/cpp/`, or `exact-cpp/rt-test/<app>/` for a fixture, in `build/<app>/<app>/` and compiles it with `exact-cpp/rt` and `rt-m5` as libraries. The binaries go to `build/<app>/bin/`. The firmware uses the Arduino `app3M_fat9M_16MB` partition layout, with USB CDC on boot.
+
+### The rt-test fixtures
+
+`tasks`, `options`, `lists` and `stdlib` are exact-cpp's `rt-test/` fixtures built as sketches, so the features plan2cpp admits can be checked on the board itself and not only on the Mac. Each one answers `exact-cpp/tools/agent.py PORT state`, which prints its slots and derives:
+
+| Fixture | What it checks |
+| --- | --- |
+| `tasks` | A gated task arms while its gate holds and idles when it drops; tap `start` and `stop` and watch `ticks` against the ungated `beats` |
+| `options` | An option through `match`, and a `for` row's index; tap `next` to walk `found` and `picked` through both arms |
+| `lists` | `map` and `filter`, a callback's index, a callback over state, and a nested `map`; tap `bump` to re-run them |
+| `stdlib` | Every pure standard function, over accented and astral text; compare `state` with `exact-cpp/rt-test/stdlib/reference.txt`, which holds what Exact's own runner gives |
 
 ## Flash
 
